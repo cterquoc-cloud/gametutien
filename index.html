@@ -497,6 +497,493 @@
             
             uyApEffect.position.copy(playerGroup.position);
             
+            const radius = SETTINGS.uyApRange * STATE.playerScale; // Use SETTINGS.uyApRange here
+
+            uyApLightningLines.forEach((line, index) => {
+                const angle = (index / uyApLightningLines.length) * Math.PI * 2 + time * 0.5;
+                const points = line.geometry.attributes.position.array;
+                
+                const heightRange = 0.5 * STATE.playerScale;
+                const radiusJitter = 0.05;
+                
+                for(let i = 0; i < 20; i++) { 
+                    const segmentStartRadius = radius * (0.9 + Math.random() * 0.1);
+                    const h = (i / 19) * heightRange; 
+                    const a = angle + (i % 2 === 0 ? 0.0 : 0.1); 
+
+                    const r = segmentStartRadius + (Math.random() - 0.5) * radiusJitter;
+                    
+                    points[i * 3 + 0] = Math.cos(a) * r; 
+                    points[i * 3 + 1] = h; 
+                    points[i * 3 + 2] = Math.sin(a) * r; 
+                }
+                line.geometry.attributes.position.needsUpdate = true;
+                line.visible = true;
+            });
+
+             // Animate the size of the             width: 300px; 
+            color: white; 
+            text-align: center; 
+            pointer-events: auto;
+        }
+        
+        /* Realm & Qi Bar */
+        .realm-badge { 
+            background: linear-gradient(45deg, #FFD700, #DAA520); 
+            padding: 5px 15px; 
+            border-radius: 15px; 
+            border: 2px solid #fff; 
+            font-weight: bold; 
+            box-shadow: 0 0 10px #FFD700; 
+            text-shadow: 1px 1px 0 #000; 
+            margin-bottom: 5px; 
+            display: inline-block;
+        }
+        #qi-container { 
+            width: 100%; 
+            height: 18px; 
+            background: #222; 
+            border-radius: 9px; 
+            border: 2px solid #a1c4fd; 
+            position: relative; 
+            overflow: hidden; 
+        }
+        #qi-bar { 
+            width: 0%; 
+            height: 100%; 
+            background: linear-gradient(90deg, #00c6ff, #0072ff); 
+            transition: width 0.2s; 
+        }
+        #qi-text { 
+            position: absolute; 
+            width: 100%; 
+            top: 0; 
+            left: 0; 
+            font-size: 11px; 
+            line-height: 18px; 
+            text-shadow: 1px 1px 1px #000; 
+        }
+
+        /* Inventory Box (Nhẫn Trữ Vật) */
+        #inventory-box { 
+            position: absolute; 
+            top: 80px; 
+            left: 20px; 
+            pointer-events: auto; 
+            display: flex;
+            gap: 10px;
+        }
+        .item-slot { 
+            width: 70px; 
+            height: 70px;
+            background: rgba(0,0,0,0.7); 
+            border: 2px solid #aaa; 
+            border-radius: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            transition: transform 0.1s; 
+            position: relative; 
+            padding-top: 5px;
+        }
+        .item-slot:active { transform: scale(0.95); background: rgba(50,50,50,0.8); }
+        .item-icon { font-size: 28px; }
+        .item-name { font-size: 10px; color: #ccc; margin-top: 2px; }
+
+        /* Công Pháp Display */
+        #cong-phap-display {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #ffcc00;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            pointer-events: none;
+        }
+        
+        /* Uy Ap button */
+        #uy-ap-btn {
+            position: absolute; left: 160px; bottom: 50px; 
+            width: 70px; height: 70px; 
+            background: linear-gradient(135deg, #FFD700, #FFA500); 
+            border-radius: 50%; border: 2px solid #fff; 
+            display: none; 
+            justify-content: center; align-items: center; 
+            font-size: 30px; color: black; font-weight: bold; cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+            z-index: 11;
+        }
+
+        /* Modal Nhẫn Trữ Vật - Sửa lỗi CSS */
+        #storage-ring-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            background: rgba(40, 40, 40, 0.95);
+            border: 3px solid #ffd700;
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            z-index: 20;
+            pointer-events: auto;
+            display: none;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            text-align: center;
+        }
+        .modal-item-slot {
+            width: 60px; height: 60px; background: rgba(0,0,0,0.6); border: 2px solid #aaa; border-radius: 10px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            position: relative;
+        }
+        .modal-btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .modal-btn:hover { background: linear-gradient(135deg, #3795d0, #00c3c3); }
+        #use-all-stone-btn {
+            background: linear-gradient(135deg, #FF4500, #FF8C00);
+        }
+        #close-modal-btn { 
+            position: absolute; 
+            top: 5px; right: 10px; 
+            background: transparent; 
+            border: none; 
+            color: white; 
+            font-size: 20px; 
+            cursor: pointer;
+        }
+
+
+        /* Actions Mobile - Căn chỉnh lại sát đáy */
+        .control-zone { 
+            position: absolute; 
+            bottom: 30px; 
+            pointer-events: auto; 
+            opacity: 0.9; 
+            z-index: 10;
+        }
+        #joystick-zone { left: 30px; width: 120px; height: 120px; background: rgba(161, 196, 253, 0.2); border-radius: 50%; border: 2px solid rgba(161, 196, 253, 0.6); display: flex; justify-content: center; align-items: center; }
+        #joystick-knob { width: 50px; height: 50px; background: rgba(255, 255, 255, 0.9); border-radius: 50%; position: absolute; }
+        
+        #attack-btn { right: 30px; bottom: 30px; width: 90px; height: 90px; background: linear-gradient(135deg, #ff512f, #dd2476); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 15px rgba(221, 36, 118, 0.6); display: flex; justify-content: center; align-items: center; font-size: 35px; color: white; cursor: pointer; z-index: 11; }
+        
+        #meditate-btn { right: 140px; bottom: 50px; width: 70px; height: 70px; background: linear-gradient(135deg, #11998e, #38ef7d); border-radius: 50%; border: 2px solid #fff; display: flex; justify-content: center; align-items: center; font-size: 30px; color: white; cursor: pointer; box-shadow: 0 0 10px rgba(56, 239, 125, 0.5); z-index: 11; }
+
+        /* Nút bay lên */
+        #fly-up-btn { 
+            position: absolute; right: 40px; bottom: 130px; 
+            width: 50px; height: 50px; 
+            background: linear-gradient(135deg, #F0F8FF, #ADD8E6); 
+            border-radius: 50%; border: 2px solid #fff; 
+            display: none; 
+            justify-content: center; align-items: center; 
+            font-size: 25px; color: #000; font-weight: bold; cursor: pointer;
+            box-shadow: 0 0 8px rgba(173, 216, 230, 0.7);
+            z-index: 11;
+        }
+        
+        /* Nút bay xuống (Z) */
+        #fly-down-btn {
+            position: absolute; right: 100px; bottom: 130px; 
+            width: 50px; height: 50px; 
+            background: linear-gradient(135deg, #FFA07A, #FF6347); 
+            border-radius: 50%; border: 2px solid #fff; 
+            display: none; 
+            justify-content: center; align-items: center; 
+            font-size: 25px; color: white; font-weight: bold; cursor: pointer; 
+            box-shadow: 0 0 8px rgba(255, 99, 71, 0.7); 
+            z-index: 11;
+        }
+
+        /* Notifications */
+        #notification { 
+            position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); 
+            color: #ffeb3b; font-size: 26px; font-weight: bold; 
+            text-shadow: 0 0 10px #ff9800, 0 0 20px rgba(255, 152, 0, 0.5);
+            pointer-events: none; opacity: 0; transition: opacity 0.5s; text-align: center; width: 100%;
+        }
+        
+        /* PC Guide - Updated */
+        .pc-guide { 
+            position: absolute; bottom: 10px; width: 100%; text-align: center; color: rgba(255,255,255,0.7); 
+            font-size: 14px; pointer-events: none; z-index: 10;
+        }
+        
+        @media (min-width: 1024px) {
+            #joystick-zone, #attack-btn, #meditate-btn, #uy-ap-btn, #fly-up-btn, #fly-down-btn { display: none; }
+            .pc-guide { display: block; }
+        }
+        /* Mobile Landscape adjustments (Ensure buttons are accessible) */
+        @media (max-width: 1023px) and (orientation: landscape) {
+             #meditate-btn { right: 240px; bottom: 30px; }
+             #uy-ap-btn { left: 180px; bottom: 30px; }
+             #fly-up-btn { right: 120px; bottom: 30px; } 
+             #fly-down-btn { right: 180px; bottom: 30px; } 
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
+    <div id="ui-layer">
+        <div id="hud-top">
+            <div id="realm-badge" class="realm-badge">Phàm Nhân</div>
+            <div id="qi-container">
+                <div id="qi-bar"></div>
+                <div id="qi-text">Linh Khí: 0/10</div>
+            </div>
+            <div style="margin-top:5px; font-size: 14px; color: #fff; text-shadow: 1px 1px 1px #000;">HP: <span id="hp-val">100</span>%</div>
+        </div>
+
+        <div id="cong-phap-display">Công Pháp: Chưa có</div>
+
+        <div id="inventory-box">
+            <div class="item-slot" id="ring-opener">
+                <div class="item-icon">💍</div>
+                <div class="item-name">Nhẫn Trữ Vật</div>
+                <div class="item-count" id="stone-count">0</div>
+            </div>
+        </div>
+        
+        <div id="storage-ring-modal">
+            <button id="close-modal-btn">X</button>
+            <h2>Nhẫn Trữ Vật</h2>
+            <p>Linh Thạch: <span id="modal-stone-count">0</span></p>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <div class="modal-item-slot">
+                    <div class="item-icon">💎</div>
+                    <div class="item-name">Linh Thạch</div>
+                </div>
+                <button class="modal-btn" id="use-stone-btn">Sử dụng (+3 Linh Khí)</button>
+                <button class="modal-btn" id="use-all-stone-btn">Sử dụng Toàn bộ</button>
+            </div>
+        </div>
+
+        <div id="notification"></div>
+
+        <div id="joystick-zone" class="control-zone"><div id="joystick-knob"></div></div>
+        
+        <div id="uy-ap-btn" class="control-zone">⚡</div> <div id="meditate-btn" class="control-zone">🧘</div>
+        
+        <div id="fly-up-btn" class="control-zone">⬆️</div> 
+        <div id="fly-down-btn" class="control-zone">⬇️</div> 
+
+        <div id="attack-btn" class="control-zone">⚔️</div>
+
+        <div class="pc-guide">WASD: Di chuyển • SPACE: Tấn công • C: Ngồi Thiền • Q: Bay Lên • Z: Bay Xuống • X: Uy Áp</div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'https://unpkg.com/three@0.158.0/build/three.module.js';
+
+        // --- CONFIG & STATE ---
+        const SETTINGS = {
+            moveSpeed: 0.15,
+            camHeight: 10, camDist: 12,
+            respawnTime: 2000,
+            meditateRate: 0.5, // Qi per second
+            
+            qiToQiRefining: 10,
+            qiToFoundation: 100, 
+            qiToGoldenCore: 200, 
+            qiPerStone: 3, 
+            
+            mortalAttackRange: 2.5,
+            qiRefiningRangeFactor: 7, 
+            
+            uyApRangeFactor: 8, 
+            uyApDuration: 5, 
+            uyApSlowFactor: 3, 
+
+            enemyAttackRange: 5.0, 
+            enemyBaseSpeed: 0.01,
+            
+            flyingSpeed: 0.1, 
+            descentRateFactor: 0.05, 
+        };
+        SETTINGS.qiRefiningAttackRange = SETTINGS.mortalAttackRange * SETTINGS.qiRefiningRangeFactor;
+        SETTINGS.uyApRange = SETTINGS.mortalAttackRange * SETTINGS.uyApRangeFactor;
+
+        const STATE = {
+            hp: 100,
+            qi: 0,
+            stones: 0,
+            realm: 'Mortal', 
+            cultivationMethod: null, 
+            isMeditating: false,
+            isAttacking: false,
+            isUyAping: false, 
+            canMove: true,
+            playerScale: 1, 
+            defaultCamHeight: SETTINGS.camHeight,
+            defaultCamDist: SETTINGS.camDist,
+        };
+
+        const REALM_MAP = {
+            'Mortal': { name: 'Phàm Nhân', nextQi: SETTINGS.qiToQiRefining, color: '#FFD700', hp: 1, code: 'PN' },
+            'QiRefining': { name: 'Luyện Khí Cảnh', nextQi: SETTINGS.qiToFoundation, color: '#00c6ff', hp: 5, code: 'LK' },
+            'Foundation': { name: 'Trúc Cơ Cảnh', nextQi: SETTINGS.qiToGoldenCore, color: '#FF4500', hp: 10, code: 'TC' },
+            'GoldenCore': { name: 'Kim Đan Cảnh', nextQi: 9999, color: '#FFCC00', hp: 20, code: 'KĐ' }
+        };
+        const ENEMY_REALMS = ['QiRefining', 'Foundation', 'GoldenCore'];
+        const METHOD_MAP = ['Thể Tu', 'Kiếm Tu', 'Huyết Tu'];
+
+        // --- VARIABLES ---
+        let scene, camera, renderer, clock;
+        let playerGroup, playerBody, lLeg, rLeg, rArm;
+        let playerSword, flyingSwordPivot;
+        let enemies = [];
+        let slashEffect;
+        let birds = [];
+        let orbitingSwords = []; 
+        let uyApEffect; 
+        let uyApLightningLines = []; 
+        
+        let lastDamageTime = 0;
+
+        // Inputs
+        const keys = { w: false, a: false, s: false, d: false, q: false, z: false, x: false }; 
+        let joystickVec = { x: 0, y: 0, z: 0 }; 
+        let uyApEndTime = 0; 
+        
+        // --- UTILS ---
+
+        function createTextTexture(text, color, size = 128) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size / 2;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(0, 0, size, size/2);
+            
+            ctx.font = `bold ${size/3}px Arial`;
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, size / 2, size / 4);
+            
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        // --- INIT ---
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xaaccff);
+            scene.fog = new THREE.FogExp2(0xaaccff, 0.012);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            document.getElementById('game-container').appendChild(renderer.domElement);
+
+            // Lighting
+            const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
+            scene.add(hemi);
+            const dir = new THREE.DirectionalLight(0xffecd2, 1);
+            dir.position.set(20, 50, 20);
+            dir.castShadow = true;
+            dir.shadow.mapSize.set(2048, 2048);
+            dir.shadow.camera.top = 50; dir.shadow.camera.bottom = -50;
+            dir.shadow.camera.left = -50; dir.shadow.camera.right = 50;
+            scene.add(dir);
+
+            createEnvironment();
+            createPlayer();
+            createUyApEffect(); 
+            for(let i=0; i<60; i++) spawnEnemy();
+            createBirds();
+
+            setupInputs();
+            setupUI();
+
+            clock = new THREE.Clock();
+            animate();
+        }
+
+        function createEnvironment() {
+            // Ground
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(300, 300),
+                new THREE.MeshStandardMaterial({ color: 0x3a5f2d, roughness: 0.9 })
+            );
+            ground.rotation.x = -Math.PI/2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // River
+            const river = new THREE.Mesh(
+                new THREE.PlaneGeometry(150, 20),
+                new THREE.MeshStandardMaterial({ color: 0x4facfe, emissive: 0x001133, roughness: 0.1 })
+            );
+            river.rotation.x = -Math.PI/2;
+            river.position.set(0, 0.1, -30);
+            scene.add(river);
+
+            // Rocks & Trees (omitted for brevity)
+        }
+
+        function createUyApEffect() {
+            // Uy Ap Visual: A transparent ring with a distorted gravity effect
+            const maxRadius = SETTINGS.uyApRange * 2; 
+            
+            // 1. Gravity Ring (Transparent, crushed effect)
+            const ringGeo = new THREE.RingGeometry(1, maxRadius, 64); 
+            ringGeo.rotateX(-Math.PI/2);
+            uyApEffect = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ 
+                color: 0x333333, 
+                transparent: true, 
+                opacity: 0.6, 
+                side: THREE.DoubleSide,
+                depthWrite: false
+            }));
+            uyApEffect.position.y = 0.02;
+            uyApEffect.visible = false;
+            scene.add(uyApEffect);
+
+            // 2. Lightning Lines (Yellow/Gold)
+            const lightningMat = new THREE.LineBasicMaterial({
+                color: 0xFFD700, 
+                linewidth: 3, 
+                transparent: true,
+                opacity: 0.9
+            });
+
+            // Create 15 lightning lines
+            for(let i=0; i<15; i++) {
+                const points = [];
+                for(let j=0; j<20; j++) { 
+                    points.push(new THREE.Vector3()); 
+                }
+                const lightningGeo = new THREE.BufferGeometry().setFromPoints(points);
+                const line = new THREE.LineSegments(lightningGeo, lightningMat); 
+                line.userData.UyApLightning = true;
+                line.visible = false;
+                uyApEffect.add(line); 
+                uyApLightningLines.push(line);
+            }
+        }
+
+        function updateUyApLightning(targetRadius, time) {
+            uyApEffect.visible = STATE.isUyAping;
+            if (!STATE.isUyAping) return;
+            
+            uyApEffect.position.copy(playerGroup.position);
+            
             const radius = targetRadius * STATE.playerScale;
 
             uyApLightningLines.forEach((line, index) => {
